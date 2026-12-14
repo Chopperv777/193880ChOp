@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17152b">
+<meta name="description" content="Push-Up Boss Battle เกมวิดพื้นต่อสู้กับบอสสไตล์ 2D Pixel Art">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Push-Up Boss Battle</title>
+<style>
+:root{color-scheme:dark;--bg:#11101f;--panel:#211f38;--panel2:#2d2949;--line:#514b77;--gold:#ffd166;--red:#ff5d73;--green:#72e6a6;--blue:#7cc8ff;--text:#fff8e8;--muted:#b9b3d1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292348 0,#11101f 65%);color:var(--text);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 34px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.logo{font-weight:1000;letter-spacing:1px;color:var(--gold);font-size:clamp(17px,4vw,24px);text-shadow:3px 3px #7c3f62}
+.tag{border:2px solid var(--line);background:var(--panel);padding:7px 9px;font-size:11px;color:var(--green)}
+.panel{background:linear-gradient(180deg,#292642,#1d1b32);border:3px solid var(--line);box-shadow:0 5px 0 #090817;border-radius:7px;padding:14px;margin:12px 0}
+.boss-panel{text-align:center;position:relative;overflow:hidden}
+.stage{font-size:12px;color:var(--gold);letter-spacing:2px}
+.boss-sprite{height:155px;display:grid;place-items:center;position:relative}
+.boss-sprite .monster{font-size:90px;filter:drop-shadow(5px 7px 0 #080714);image-rendering:pixelated;animation:float 2s steps(4) infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+.boss-name{font-size:20px;font-weight:1000;margin:4px 0 12px}
+.hp-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;color:#ffdce1}
+.bar{height:18px;background:#100f1d;border:2px solid #75617e;padding:2px}
+.bar>span{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,#ff536d 0 12px,#ff8290 12px 15px);transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#151429;border:2px solid #49446d;padding:10px 5px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:10px}
+.stat strong{display:block;font-size:25px;color:var(--gold);margin-top:3px}
+.mult{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;margin-bottom:8px}
+.mult b{font-size:17px;color:var(--green)}
+.progress{height:12px;background:#100f1d;border:2px solid #514b77}
+.progress span{display:block;height:100%;background:repeating-linear-gradient(90deg,#72e6a6 0 10px,#b2ffd0 10px 13px);width:0}
+.btn{padding:13px 12px;border:3px solid #fff3;border-bottom-width:5px;border-radius:5px;font-weight:900;text-align:center}
+.primary{background:#8b4de0}.secondary{background:#373254}.success{background:#247c5a}.danger{background:#963d58}
+.btn:active{transform:translateY(2px);border-bottom-width:3px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.camera-box{background:#090914;border:3px solid #514b77;aspect-ratio:4/3;position:relative;overflow:hidden;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam-placeholder{position:absolute;text-align:center;color:var(--muted);font-size:12px;padding:15px}
+.cam-status{font-size:11px;color:var(--green);margin-top:8px;min-height:16px}
+.note{font-size:11px;color:var(--muted);line-height:1.6}
+.notice{min-height:38px;text-align:center;color:var(--gold);font-size:13px;font-weight:bold;padding:10px}
+.log{max-height:120px;overflow:auto;font-size:11px;color:var(--muted);line-height:1.7}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:16px 4px}
+.hidden{display:none!important}
+.install{background:#6b4ac8}
+@media(min-width:600px){.boss-sprite{height:190px}.boss-sprite .monster{font-size:112px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">⚔ PUSH-UP BOSS</div><div class="tag">2D PIXEL ARENA</div></header>
+<section class="panel boss-panel">
+ <div class="stage" id="stage">BOSS STAGE 01</div>
+ <div class="boss-sprite"><div class="monster" id="monster">👹</div></div>
+ <div class="boss-name" id="bossName">GOBLIN KING</div>
+ <div class="hp-row"><b>♥ BOSS HP</b><b id="hpText">20 / 20</b></div>
+ <div class="bar"><span id="hpBar"></span></div>
+ <div class="notice" id="notice" aria-live="polite">วิดพื้นเพื่อเริ่มการต่อสู้!</div>
+</section>
+<section class="stats">
+ <div class="stat"><small>วิดพื้นทั้งหมด</small><strong id="reps">0</strong></div>
+ <div class="stat"><small>DAMAGE / ครั้ง</small><strong id="damage">1</strong></div>
+ <div class="stat"><small>ปราบบอสแล้ว</small><strong id="wins">0</strong></div>
+</section>
+<section class="panel">
+ <div class="mult"><b>✦ DAMAGE MULTIPLIER</b><b id="multiplier">×1</b></div>
+ <div class="progress"><span id="multBar"></span></div>
+ <div class="note" id="nextText" style="margin-top:8px">อีก 8 ครั้ง Damage จะเพิ่มเป็น ×2</div>
+</section>
+<section class="panel">
+ <b>📷 กล้องตรวจจับการวิดพื้น</b>
+ <div class="camera-box" style="margin-top:10px">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="cam-placeholder" id="camPlaceholder">📷<br>กดเปิดกล้องและจัดตัวให้อยู่ในเฟรม</div>
+ </div>
+ <div class="cam-status" id="camStatus">กล้องยังไม่ทำงาน</div>
+ <div class="actions" style="margin-top:10px">
+  <button class="btn primary" id="cameraBtn">เปิดกล้อง AI</button>
+  <button class="btn secondary" id="stopBtn">หยุดกล้อง</button>
+ </div>
+ <p class="note">วางโทรศัพท์ด้านข้างให้เห็นหัว ไหล่ ข้อศอก และข้อมือชัดเจน ระบบนับเมื่อข้อศอกงอแล้วเหยียดกลับ การตรวจจับเป็นการประเมินท่าทาง อาจนับคลาดเคลื่อนได้</p>
+</section>
+<section class="panel">
+ <b>🎮 ควบคุมเกม</b>
+ <div class="actions" style="margin-top:10px">
+  <button class="btn success" id="manualBtn">+ นับวิดพื้น 1 ครั้ง</button>
+  <button class="btn danger" id="resetBtn">เริ่มเกมใหม่</button>
+ </div>
+ <p class="note">ปุ่มนับด้วยตนเองมีไว้ทดสอบระบบเกม หากใช้กล้องได้แล้วให้ใช้การตรวจจับอัตโนมัติ</p>
+</section>
+<section class="panel">
+ <div class="mult"><b>🏆 ความคืบหน้า</b><b id="level">LEVEL 1</b></div>
+ <div class="note">HP บอสตัวถัดไป: <b id="nextHp" style="color:var(--gold)">40</b><br>สถิติเกมจะบันทึกไว้ในอุปกรณ์นี้</div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+ <b style="font-size:12px">BATTLE LOG</b><div class="log" id="log">ยังไม่มีการต่อสู้</div>
+</section>
+<button class="btn install hidden" id="installBtn" style="width:100%">⬇ ติดตั้งลงหน้าจอมือถือ</button>
+<footer>พักเมื่อเหนื่อยหรือเจ็บ อย่าฝืนวิดพื้นเพื่อทำคะแนน • Push-Up Boss Battle</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const names=['GOBLIN KING','STONE GOLEM','DARK KNIGHT','FIRE DRAGON','DEMON LORD','ANCIENT TITAN','VOID EMPEROR'];
+const sprites=['👹','🗿','🛡️','🐉','😈','👾','🐲'];
+let state={reps:0,wins:0,level:1,maxHp:20,hp:20};
+let stream=null,pose=null,active=false,phase='up',lastRep=0,frameBusy=false,raf=0,installPrompt=null;
+try{const saved=JSON.parse(localStorage.getItem('pushupBossSave'));if(saved&&saved.level&&saved.maxHp){state={...state,...saved};}}catch(e){}
+function damageFor(rep){return Math.pow(2,Math.floor(Math.max(0,rep-1)/8));}
+function log(msg){const el=$('log');const line=document.createElement('div');line.textContent='› '+msg;el.prepend(line);while(el.children.length>15)el.lastChild.remove();}
+function render(){
+ const idx=(state.level-1)%names.length;
+ $('stage').textContent='BOSS STAGE '+String(state.level).padStart(2,'0');
+ $('bossName').textContent=names[idx]+(state.level>names.length?' #'+state.level:'');
+ $('monster').textContent=sprites[idx];
+ $('hpText').textContent=Math.ceil(state.hp)+' / '+state.maxHp;
+ $('hpBar').style.width=Math.max(0,state.hp/state.maxHp*100)+'%';
+ $('reps').textContent=state.reps;$('damage').textContent=damageFor(state.reps+1);
+ $('wins').textContent=state.wins;$('multiplier').textContent='×'+damageFor(state.reps+1);
+ $('multBar').style.width=((state.reps%8)/8*100)+'%';
+ const remain=8-state.reps%8;
+ $('nextText').textContent='อีก '+remain+' ครั้ง Damage จะเพิ่มเป็น ×'+(damageFor(state.reps+1)*2);
+ $('level').textContent='LEVEL '+state.level;$('nextHp').textContent=state.maxHp*2;
+ try{localStorage.setItem('pushupBossSave',JSON.stringify(state));}catch(e){}
+}
+function attack(){
+ const d=damageFor(state.reps+1);state.reps++;state.hp=Math.max(0,state.hp-d);
+ $('notice').textContent='⚔ HIT! -'+d+' DAMAGE';
+ log('วิดพื้นครั้งที่ '+state.reps+' สร้าง '+d+' Damage');
+ if(state.reps%8===0){$('notice').textContent='✦ DAMAGE UP! พลังโจมตีครั้งต่อไป ×'+(d*2);log('Damage เพิ่มเป็น ×'+(d*2));}
+ if(state.hp<=0){
+  state.wins++;$('notice').textContent='🏆 VICTORY! ปราบ '+$('bossName').textContent+' สำเร็จ!';
+  log('ชนะ Boss '+state.level+'! Boss ตัวใหม่ปรากฏ');
+  state.level++;state.maxHp*=2;state.hp=state.maxHp;
+ }
+ render();
+}
+function angle(a,b,c){const ab=[a.x-b.x,a.y-b.y],cb=[c.x-b.x,c.y-b.y];const dot=ab[0]*cb[0]+ab[1]*cb[1],m=Math.hypot(...ab)*Math.hypot(...cb);return Math.acos(Math.max(-1,Math.min(1,dot/m)))*180/Math.PI;}
+async function stopCamera(){
+ active=false;if(raf)cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+ $('video').srcObject=null;$('camPlaceholder').classList.remove('hidden');$('camStatus').textContent='หยุดกล้องแล้ว';
+ if(pose){try{await pose.close()}catch(e){}pose=null;}
+}
+async function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){$('camStatus').textContent='กล้องต้องใช้ HTTPS หรือ localhost';return;}
+ try{
+  $('camStatus').textContent='กำลังขออนุญาตใช้กล้อง...';
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+  $('video').srcObject=stream;await $('video').play();$('camPlaceholder').classList.add('hidden');
+  if(typeof Pose==='undefined')throw new Error('โหลดระบบ AI ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');
+  pose=new Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose/'+f});
+  pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:.6,minTrackingConfidence:.6});
+  pose.onResults(r=>{
+   if(!active||!r.poseLandmarks)return;
+   const p=r.poseLandmarks,ids=[11,13,15,12,14,16];
+   if(ids.some(i=>!p[i]||p[i].visibility<.55)){$('camStatus').textContent='มองไม่เห็นแขนชัดเจน ลองขยับกล้อง';return;}
+   const avg=(angle(p[11],p[13],p[15])+angle(p[12],p[14],p[16]))/2;
+   if(avg<95){phase='down';$('camStatus').textContent='ตรวจพบ: งอแขน';}
+   else if(avg>155&&phase==='down'&&Date.now()-lastRep>800){phase='up';lastRep=Date.now();attack();$('camStatus').textContent='ตรวจพบการวิดพื้น 1 ครั้ง';}
+   else if(avg>155){$('camStatus').textContent='เหยียดแขนแล้ว ลงต่อได้เมื่อพร้อม';}
+  });
+  active=true;$('camStatus').textContent='AI พร้อมตรวจจับ • มองกล้องด้านข้าง';
+  const loop=async()=>{if(!active)return;if(!frameBusy&&pose&&$('video').readyState>=2){frameBusy=true;try{await pose.send({image:$('video')});}catch(e){}frameBusy=false;}if(active)raf=requestAnimationFrame(loop);};loop();
+ }catch(e){$('camStatus').textContent=e.message||'เปิดกล้องไม่สำเร็จ';if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+}
+$('cameraBtn').addEventListener('click',startCamera);
+$('stopBtn').addEventListener('click',stopCamera);
+$('manualBtn').addEventListener('click',attack);
+$('resetBtn').addEventListener('click',async()=>{if(!confirm('เริ่มเกมใหม่และลบสถิติเดิมหรือไม่?'))return;await stopCamera();state={reps:0,wins:0,level:1,maxHp:20,hp:20};$('log').textContent='เริ่มการผจญภัยใหม่';$('notice').textContent='การผจญภัยเริ่มต้นแล้ว!';phase='up';render();});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden');});
+$('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').classList.add('hidden');});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+})();
+</script>
+</body>
+</html>
